@@ -1,8 +1,5 @@
-
-
-
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 import api from "../services/api";
 
 function Login() {
@@ -25,51 +22,68 @@ function Login() {
         password,
       });
 
-      localStorage.setItem("token", response.data);
+      const token = typeof response.data === "string" ? response.data : response.data?.token;
 
-      navigate("/dashboard");
-    } catch (error) {
-      console.error(error);
-      setError("Login failed. Please check your email and password.");
+      if (token) {
+        localStorage.setItem("token", token);
+        navigate("/dashboard");
+      } else {
+        setError("Invalid response format from server.");
+      }
+    } catch (err: any) {
+      console.error(err);
+      const serverMessage = err.response?.data?.message || err.response?.data;
+      if (typeof serverMessage === "string") {
+        setError(serverMessage);
+      } else {
+        setError("Login failed. Please check your email and password.");
+      }
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div>
-      <h1>Login Page</h1>
+    <div style={{ maxWidth: 400, margin: "40px auto", padding: 20 }}>
+      <h1>FinTrack Login</h1>
 
       <form onSubmit={handleLogin}>
-        <input
-          type="email"
-          placeholder="Email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          required
-        />
+        <div style={{ marginBottom: 12 }}>
+          <label>Email:</label>
+          <input
+            type="email"
+            placeholder="Email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+            style={{ width: "100%", padding: 8, marginTop: 4 }}
+          />
+        </div>
 
-        <br />
+        <div style={{ marginBottom: 12 }}>
+          <label>Password:</label>
+          <input
+            type="password"
+            placeholder="Password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+            style={{ width: "100%", padding: 8, marginTop: 4 }}
+          />
+        </div>
 
-        <input
-          type="password"
-          placeholder="Password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          required
-        />
-
-        <br />
-
-        <button type="submit" disabled={loading}>
+        <button type="submit" disabled={loading} style={{ width: "100%", padding: 10, cursor: "pointer" }}>
           {loading ? "Logging in..." : "Login"}
         </button>
       </form>
 
-      {error && <p>{error}</p>}
+      {error && <p style={{ color: "red", marginTop: 12 }}>{error}</p>}
+
+      <p style={{ marginTop: 20 }}>
+        Don't have an account? <Link to="/register">Register here</Link>
+      </p>
     </div>
   );
 }
 
 export default Login;
-

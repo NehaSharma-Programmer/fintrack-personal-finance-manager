@@ -14,6 +14,8 @@ public interface BudgetRepository extends JpaRepository<Budget, Long> {
 
     Optional<Budget> findByIdAndUserEmail(Long id, String email);
 
+    List<Budget> findByUserEmailAndMonth(String email, String month);
+
     boolean existsByUserEmailAndCategoryAndMonth(
             String email,
             String category,

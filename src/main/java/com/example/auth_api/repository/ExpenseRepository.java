@@ -20,4 +20,6 @@ public interface ExpenseRepository extends JpaRepository<Expense, Long> {
             @Param("email") String email,
             @Param("category") String category
     );
+
+    List<Expense> findByUserEmailAndDateStartingWith(String email, String month);
 }

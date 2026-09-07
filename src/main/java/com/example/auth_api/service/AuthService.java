@@ -104,22 +104,24 @@ public class AuthService {
         User user = userRepository.findByVerificationToken(token)
                 .orElseThrow(() -> new RuntimeException("Invalid verification link."));
 
-        // Token must be single-use: invalidate it regardless of outcome
-        user.setVerificationToken(null);
-        user.setVerificationTokenExpiry(null);
-
         if (user.isEmailVerified()) {
+            user.setVerificationToken(null);
+            user.setVerificationTokenExpiry(null);
             userRepository.save(user);
             return new ApiResponse(true, "Email already verified. You can now login.");
         }
 
         if (user.getVerificationTokenExpiry() == null
                 || user.getVerificationTokenExpiry().isBefore(LocalDateTime.now())) {
+            user.setVerificationToken(null);
+            user.setVerificationTokenExpiry(null);
             userRepository.save(user);
             return new ApiResponse(false, "Verification link has expired. Please request a new verification email.");
         }
 
         user.setEmailVerified(true);
+        user.setVerificationToken(null);
+        user.setVerificationTokenExpiry(null);
         userRepository.save(user);
 
         return new ApiResponse(true, "Email verified successfully. You can now login.");
